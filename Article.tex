@@ -1,0 +1,134 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[T1]{fontenc}
+\usepackage[margin=27mm]{geometry}
+\usepackage{amsmath,amssymb}
+\usepackage[colorlinks=true,urlcolor=blue,citecolor=blue]{hyperref}
+\setlength{\emergencystretch}{3em}
+\title{An exact single-exponential formula for the minimum target order in the Roy--Scott construction}
+\author{Nataliya Polikarpova\\[4pt]
+\small Faculty of Physics, M.V. Lomonosov Moscow State University\\
+\small\href{https://orcid.org/0009-0001-4898-207X}{ORCID 0009-0001-4898-207X}}
+\date{Draft for review}
+\begin{document}
+\maketitle
+\begin{abstract}\normalsize
+Let $N(d)$ be the least order of a finite abelian target admitting a differentially $1$-uniform map from some abelian group of order $d$. We give a structural formula for every $d$. Its terms count independent sets of prescribed size in hypergraphs of rank at most four, each on $O(d)$ vertices. A deterministic decomposition makes these counts disjoint. Both the formula and a minimizing map can be computed in $2^{O(d)}$ bit operations with polynomial working space. The proof uses the distinct differences of a partial graph to force rapid contraction of the remaining set of candidates. We also give an independent computation of the known value $N(14)=20$.
+\end{abstract}
+
+\section{The minimum and its interpretation}
+For finite abelian groups $A,B$ written additively, a map $f:A\to B$ is differentially $1$-uniform if for every nonzero $a\in A$ the values
+\[
+                 f(x+a)-f(x),\qquad x\in A,
+\]
+are distinct. Roy and Scott \cite[Theorem 4.2]{RS} obtain a weighted complex projective $2$-design from $|B|+1$ indexed orthonormal bases in dimension $|A|$. McConnell and Gross \cite{MG} minimize $|B|$ with cyclic domain. Physics Commons PC-90413 \cite{PC,Yu} allows both groups to vary and asks for the minimum when neither $d$ nor $d+1$ is a prime power. Our result covers all $d\ge2$. The setting count within this construction is $N(d)+1$. Other designs may use fewer settings.
+
+The question allows a structural characterization yielding the exact values. We give such a characterization with a complexity bound. For target size proportional to $d$, tabulating all normalized functions costs $2^{\Theta(d\log d)}$ entries. The saving comes from bounding the entire family of partial choices that must be considered, including branches that fail. We adapt the maximum-degree deletion method surveyed by Samotij \cite{Sam} to a succession of difference graphs. The dimension-specific bounds in \cite{Q1,Q2} are independent of our argument.
+
+\paragraph{Finite range.}
+Write $C_m=\mathbb Z/m\mathbb Z$. Injectivity gives $|B|\ge d$. For an elementary upper bound choose by Bertrand's postulate a prime $d<p<2d$. On $C_d$, using representatives $0\le x<d$, take
+\[
+ f(x)=(\lfloor 2x/d\rfloor,\ x^2)\in C_3\times C_p.
+\]
+It suffices to check shifts $1\le a\le d/2$ since reversing a shift negates and permutes its differences. If $x+a\ge d$ the first difference is $-1$ modulo three, and otherwise it is zero or one. Within each class of wrap status the second difference is $2hx+h^2$, where $h=a-d$ or $a$, respectively. Its slope is nonzero modulo $p$ and the inputs are distinct there. Thus $N(d)<6d$. This uses the wrap separation idea of \cite{MG}.
+
+\section{A formula in terms of small hypergraphs}
+Let $\mathcal A(m)$ contain one product of cyclic groups for every list of invariant factors $2\le m_1\mid\cdots\mid m_r$ with product $m$. Order elements lexicographically. For $A\in\mathcal A(d)$ and $B\in\mathcal A(q)$ put $G=A\times B$ and $M=dq$. A set in $G$ is Sidon if distinct unordered pairs, with repetition allowed, have distinct sums. Equivalently all ordered differences between distinct elements are distinct. Indeed, moving one term across each side converts either collision into the other, since pairs with a common summand cancel. Thus a Sidon set of size $d$ meeting each fibre $\{x\}\times B$ at most once is exactly the graph we seek. We normalize $f(0)=0$ by translation.
+
+Call a set legal if it is Sidon and meets each fibre at most once. Every violation is witnessed on at most four vertices. For a legal $S$ and disjoint candidate set $V$ define $H(S,V)$ on $V$ by taking as edges all minimal $E\subseteq V$ for which $S\cup E$ is illegal. Its rank is at most four. Write $I(H;z)$ for the independence polynomial, with a term $z^{|W|}$ for every vertex subset $W$ containing no edge.
+
+\paragraph{Indexing the terms.}
+Start with $S=\{(0,0)\}$ and $V$ all points outside $S$ individually legal to add. The following deterministic binary rule produces a family $\mathcal L(A,B)$ of terminal states. Discard a state whenever fewer than $d-|S|$ distinct first coordinates remain in $V$. At a stage boundary put $s=|S|$. If $s\ge d/2$, output $(S,V)$ and stop that branch. Otherwise freeze
+\[
+      D=\{u-v:u,v\in S,\ u\ne v\}.
+\]
+Run the following operations until exactly $s$ further vertices have been accepted on the branch. Keep $D$ fixed throughout this stage.
+\begin{enumerate}
+\item Choose a vertex $x\in V$ maximizing $|(x+D)\cap V|$, breaking ties by smallest current fibre size and then lexicographically.
+\item In the rejection branch delete $x$ from $V$. In the acceptance branch add $x$ to $S$, remove it from $V$, and delete every $y$ for which the new $S\cup\{y\}$ is illegal.
+\end{enumerate}
+After the $s$ acceptances start a new stage boundary with $2s$ selected vertices. All operations use only group tables and sets. Define
+\[
+ P_{A,B}(z)=\sum_{(S,V)\in\mathcal L(A,B)}
+                  z^{|S|}I(H(S,V);z),\qquad
+ L_d(q)=\sum_{A\in\mathcal A(d)}\sum_{B\in\mathcal A(q)}
+                 [z^d]P_{A,B}(z).
+\]
+
+\paragraph{Theorem.}
+With $[P]$ denoting a truth indicator, the answer to PC-90413 is
+\begin{equation}\label{ans}
+ \boxed{\displaystyle N(d)=d+\sum_{j=d}^{6d-1}
+                     \prod_{q=d}^{j}[L_d(q)=0].}
+\end{equation}
+Every terminal hypergraph has $O(d)$ vertices for $d\le q\le6d$. The formula admits deterministic evaluation and witness recovery in $2^{O(d)}$ bit operations and polynomial space.
+
+\paragraph{Exactness.}
+Fix a normalized solution graph. At each query it dictates a unique branch by membership. No other point of the graph is ever deleted on this branch, by heredity of legality. At the terminal state the remaining points form an independent set of size $d-|S|$. Conversely each such set completes $S$ to a legal graph, and its membership decisions coincide with the path since rejected vertices cannot reappear. This proves a bijection. In particular the coefficient counts normalized maps exactly. The classification of finite abelian groups ensures that a zero in $L_d(q)$ excludes every group pair of these orders. The products in \eqref{ans} count the initial run of excluded orders, which ends by the finite range argument.
+
+For explicit evaluation, an empty edge gives polynomial zero and an edgeless hypergraph on $m$ vertices gives $(1+z)^m$. Otherwise choose a vertex $x$ and use
+\[
+ I(H;z)=I(H_0;z)+zI(H_1;z),
+\]
+where both children drop the vertex, $H_0$ discards its incident edges and $H_1$ removes it from each incident edge, retaining even an empty edge. This partitions sets by membership. At the first positive order take a positive summand and follow positive coefficients with the degree reduced by one on inclusion. Reading the second component over each first component constructs an optimal map. Thus the same recurrence supplies constructions and matching obstructions.
+
+\section{Why only single-exponential work is needed}
+Let $S_0$ be the frozen set of size $s$ in a stage. Join vertices of the current $V$ when their difference belongs to $D$. This is a simple undirected graph. For $m=|V|>0$ put
+\[
+ r(g)=|\{(x,u)\in V\times S_0:x+u=g\}|.
+\]
+Then $\sum_g r(g)=ms$ and
+\[
+ 2e(V)=\sum_g r(g)(r(g)-1)\ \ge\ m^2s^2/M-ms .
+\]
+In fact $x+u=y+v$ with distinct representations requires $x\ne y$, and the ordered pair $(v,u)$ is unique for each ordered edge $(x,y)$ by the Sidon property. The inequality is Cauchy--Schwarz. The chosen vertex has degree at least $ms^2/M-s$. Acceptance deletes all of its neighbours since the displayed equality would violate legality. Rejections only decrease $m$. Consequently after $s$ acceptances the new size satisfies
+\begin{equation}\label{shrink}
+ m_{\rm new}\le M/s+M\exp(-s^3/M).
+\end{equation}
+Indeed each acceptance gives $m'\le(1-s^2/M)m+s$, whose affine fixed point is $M/s$. Iterate from at most $M$, using $s^2\le M$.
+
+At any reached boundary of size $s\ge2$, apply \eqref{shrink} to $s/2$. For $s\ge T=(8M\log M)^{1/3}$ this gives $m\le 2M/s+1\le3M/s$. Since $M\le6d^2$, $T=o(d)$ uniformly, so terminal states have $O(d)$ candidates, absorbing finitely many small dimensions into the constant.
+
+\paragraph{Counting failed branches as well.}
+At a stage starting with $m$ candidates, each path prefix has length at most $m$ and at most $s$ acceptances. The number of nodes is therefore bounded by
+\[
+ (m+1)\sum_{i=0}^{\min(m,s)}{m\choose i}.
+\]
+A binary word determines every query because the order is deterministic. For stages $s<T$ the logarithms of these bounds sum to $O(T\log M)=o(d)$ by doubling. For later stages use $m\le3M/s$ and bound the binomial sum by $(e\lceil3M/s\rceil/s)^s$ using the binomial theorem with argument $s/\lceil3M/s\rceil$. Thus the remaining logarithmic cost is at most
+\[
+ O(\log^2 M)+O\left(\sum_{s=1,2,4,\ldots\le d}
+                      s(1+\log(d/s))\right)=O(d),
+\]
+by convergence of $\sum_{j\ge0}(1+j)2^{-j}$. Multiplying stage bounds and allowing for all stopping stages therefore costs $2^{O(d)}$ nodes.
+
+Terminal recursion takes at most $2^{O(d)}$ nodes per state. One may continue the same deletion rule with fresh stages, stopping at $d$ acceptances in total, to compute only the desired coefficient. This is the implementation in \texttt{solve.py}. All local tests are polynomial, as are coefficient bit lengths by the node bounds. Depth-first traversal uses polynomial space since each query removes a vertex. There are at most $m^{O(\log m)}$ candidate invariant-factor lists of order $m$, obtained by trying at most $\log_2 m$ factors. Including all group types and orders preserves the claimed bounds. \hfill$\square$
+\section{An independent check in dimension fourteen}
+The first dimension in the requested range is $14$. We recover the previously reported answer \cite{Yu} by a separate search. Since $14$ is squarefree the domain is $C_{14}$. A witness in $C_{20}$, in input order starting at zero, is
+\[
+             (0,0,19,16,12,18,6,1,3,7,1,14,5,15).
+\]
+Direct subtraction gives fourteen distinct residues for each of the thirteen shifts.
+
+Here are the details needed to reproduce the exclusion. For shift seven the values come in opposite pairs, so $q-|B[2]|\ge14$ is necessary, where $B[2]=\{b:2b=0\}$. This eliminates order fourteen and every noncyclic type of order sixteen. The remaining targets below twenty are $C_{15},C_{16},C_{17},C_3\times C_6,C_{18},C_{19}$. The program \texttt{verify14.cjs} fills opposite pairs $(i,i+7)$ for $i=0,\ldots,6$, testing both ordered differences to every earlier vertex. It backtracks on any repeated difference, including equality of the two new orientations.
+
+For clarity, the additional pruning uses the transformations
+\[
+       g(t)=k\big(f(l+ut)-f(l)\big)+th,
+       \quad u\in C_{14}^{\times},\quad
+       k\in(\mathbb Z/q\mathbb Z)^{\times},\quad 14h=0.
+\]
+These preserve the property because each derivative is reindexed, multiplied by a unit and translated. They form a group on normalized maps under composition, with the input translation removed by subtracting the new value at zero. Choose a representative with lexicographically least $(g(7),g(1),g(8))$ in mixed-radix target order. For any two completed pairs, take $l$ in one and $l+u$ in the other whenever $u$ is a unit. Since $7u=7$ modulo fourteen, all four needed inputs are available. Reject if a smaller triple results. Testing only comparisons involving the newest pair suffices as earlier comparisons persist. The least representative survives, proving completeness. The separate output file reports the search counts. This check illustrates the value of the formula on a known case but does not benchmark its running time.
+
+\paragraph{Disclosure.}
+OpenAI Codex (GPT-6) developed the argument, wrote the programs and drafted this manuscript for human review. The computations are reproducible checks. The general proof has not been formally verified.
+
+\begin{thebibliography}{9}
+\bibitem{RS} A. Roy and A. J. Scott. Weighted complex projective 2-designs from bases. \emph{J. Math. Phys.} 48, 072110 (2007). \href{https://arxiv.org/abs/quant-ph/0703025}{Preprint}.
+\bibitem{MG} G. McConnell and D. Gross. Efficient 2-designs from bases exist. \emph{Quantum Inf. Comput.} 8, 734--740 (2008). \href{https://arxiv.org/abs/0710.1502}{Preprint}.
+\bibitem{PC} OpenRSI Foundation. Physics Commons, \href{https://openrsi.foundation/openrsi-physics/\#commons/p/PC-90413}{problem PC-90413}.
+\bibitem{Yu} H.-M. Yu. How small can the target group be in the Roy--Scott construction of weighted 2-designs? \href{https://github.com/OpenRSI-Foundation/physics-commons/issues/3543}{Proposal 3543}.
+\bibitem{Sam} W. Samotij. Counting independent sets in graphs. \href{https://arxiv.org/abs/1412.0940}{arXiv:1412.0940}.
+\bibitem{Q1} Q. Qian and H.-M. Yu. Bounds on the Roy--Scott minimum. \href{https://github.com/OpenRSI-Foundation/physics-commons/issues/3920}{Submission 3920}.
+\bibitem{Q2} Y. Qian. Lower bounds and constructions for PC-90413. \href{https://github.com/OpenRSI-Foundation/physics-commons/issues/4053}{Submission 4053}.
+\end{thebibliography}
+\end{document}
+

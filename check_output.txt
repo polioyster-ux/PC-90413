@@ -1,0 +1,13 @@
+14 involution obstruction
+15 399870 excluded
+2x2x2x2 involution obstruction
+2x2x4 involution obstruction
+2x8 involution obstruction
+4x4 involution obstruction
+16 450981 excluded
+17 1569133 excluded
+3x6 8089687 excluded
+18 3030227 excluded
+19 8467612 excluded
+2x10 6133797 excluded
+20 1432896 0,0,19,16,12,18,6,1,3,7,1,14,5,15
