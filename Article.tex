@@ -4,7 +4,7 @@
 \usepackage{amsmath,amssymb}
 \usepackage[colorlinks=true,urlcolor=blue,citecolor=blue]{hyperref}
 \setlength{\emergencystretch}{3em}
-\title{An exact single-exponential formula for the minimum target order in the Roy--Scott construction}
+\title{Subexponential search for Roy--Scott maps\\ near equal group orders}
 \author{Nataliya Polikarpova\\[4pt]
 \small Faculty of Physics, M.V. Lomonosov Moscow State University\\
 \small\href{https://orcid.org/0009-0001-4898-207X}{ORCID 0009-0001-4898-207X}}
@@ -12,7 +12,7 @@
 \begin{document}
 \maketitle
 \begin{abstract}\normalsize
-Let $N(d)$ be the least order of a finite abelian target admitting a differentially $1$-uniform map from some abelian group of order $d$. We give a structural formula for every $d$. Its terms count independent sets of prescribed size in hypergraphs of rank at most four, each on $O(d)$ vertices. A deterministic decomposition makes these counts disjoint. Both the formula and a minimizing map can be computed in $2^{O(d)}$ bit operations with polynomial working space. The proof uses the distinct differences of a partial graph to force rapid contraction of the remaining set of candidates. We also give an independent computation of the known value $N(14)=20$.
+For abelian groups of orders $d$ and $d+k$, we list all normalized differentially $1$-uniform maps in deterministic time $2^{O(d^{2/3}(\log d)^{4/3}+k)}$ for $0\le k\le(d-1)/16$. A small subset of a solution graph excludes all but $4k$ extraneous points. The resulting search is subexponential for $k=o(d)$. We also describe a general single-exponential search by adapting the Sidon-set argument of Kohayakawa, Lee, R\"odl and Samotij. This is a partial result on Physics Commons PC-90413.
 \end{abstract}
 
 \section{The minimum and its interpretation}
@@ -22,7 +22,10 @@ For finite abelian groups $A,B$ written additively, a map $f:A\to B$ is differen
 \]
 are distinct. Roy and Scott \cite[Theorem 4.2]{RS} obtain a weighted complex projective $2$-design from $|B|+1$ indexed orthonormal bases in dimension $|A|$. McConnell and Gross \cite{MG} minimize $|B|$ with cyclic domain. Physics Commons PC-90413 \cite{PC,Yu} allows both groups to vary and asks for the minimum when neither $d$ nor $d+1$ is a prime power. Our result covers all $d\ge2$. The setting count within this construction is $N(d)+1$. Other designs may use fewer settings.
 
-The question allows a structural characterization yielding the exact values. We give such a characterization with a complexity bound. For target size proportional to $d$, tabulating all normalized functions costs $2^{\Theta(d\log d)}$ entries. The saving comes from bounding the entire family of partial choices that must be considered, including branches that fail. We adapt the maximum-degree deletion method surveyed by Samotij \cite{Sam} to a succession of difference graphs. The dimension-specific bounds in \cite{Q1,Q2} are independent of our argument.
+We withdraw the original full-solution claim. The general algorithm computes the minimum by enumeration. It gives no classification of optimal orders. The dimension-specific bounds in \cite{Q1,Q2} are independent of our argument. Section 4 gives a stronger bound in a restricted range.
+
+\paragraph{Relation to earlier work.}
+Sections 2 and 3 specialize Kohayakawa, Lee, R\"odl and Samotij \cite{KLRS}, using the Kleitman--Winston method surveyed in \cite{Sam}. Their Lemma 3.1 encodes independent sets by maximum-degree selection and deletion. Our binary queries record the skipped vertices as rejections. Their Lemma 3.2 uses a collision graph for the sums of candidates with a fixed Sidon seed. Replacing the integer sum universe $[2n]$ by $A\times B$ gives the same incidence count, written below as a second moment. Their proof of Theorem 2.1 combines extension estimates at doubling scales. Here we retain the candidate set between stages and count path prefixes. The general $2^{O(d)}$ search bound already follows by this adaptation, including by enumerating legal partial sets. The rank-four formulation supplies an exact disjoint completion polynomial for normalized transversals. It adds no asymptotic saving to that bound. The improvement in Section 4 comes from missing differences and disjoint witnesses.
 
 \paragraph{Finite range.}
 Write $C_m=\mathbb Z/m\mathbb Z$. Injectivity gives $|B|\ge d$. For an elementary upper bound choose by Bertrand's postulate a prime $d<p<2d$. On $C_d$, using representatives $0\le x<d$, take
@@ -54,8 +57,8 @@ After the $s$ acceptances start a new stage boundary with $2s$ selected vertices
                  [z^d]P_{A,B}(z).
 \]
 
-\paragraph{Theorem.}
-With $[P]$ denoting a truth indicator, the answer to PC-90413 is
+\paragraph{Theorem 1 (enumeration formula).}
+With $[P]$ denoting a truth indicator, the following identity holds
 \begin{equation}\label{ans}
  \boxed{\displaystyle N(d)=d+\sum_{j=d}^{6d-1}
                      \prod_{q=d}^{j}[L_d(q)=0].}
@@ -101,6 +104,52 @@ A binary word determines every query because the order is deterministic. For sta
 by convergence of $\sum_{j\ge0}(1+j)2^{-j}$. Multiplying stage bounds and allowing for all stopping stages therefore costs $2^{O(d)}$ nodes.
 
 Terminal recursion takes at most $2^{O(d)}$ nodes per state. One may continue the same deletion rule with fresh stages, stopping at $d$ acceptances in total, to compute only the desired coefficient. This is the implementation in \texttt{solve.py}. All local tests are polynomial, as are coefficient bit lengths by the node bounds. Depth-first traversal uses polynomial space since each query removes a vertex. There are at most $m^{O(\log m)}$ candidate invariant-factor lists of order $m$, obtained by trying at most $\log_2 m$ factors. Including all group types and orders preserves the claimed bounds. \hfill$\square$
+\section{Subexponential search near equal orders}
+We now use saturation of the nonvertical differences of a full graph. The estimate concerns all target types, including groups with involutions.
+
+\paragraph{Theorem 2.}
+Let $q=d+k$ with $0\le k\le(d-1)/16$. For specified $A,B$ of those orders, the normalized maps can be listed without duplication, counted or tested for existence in deterministic time
+\[
+  2^{O(d^{2/3}(\log d)^{4/3}+k)}
+\]
+and polynomial working space, streaming the output. The same time bound covers every pair of types and every target order between $d$ and $d+k$. Thus for $k=o(d)$ one obtains in subexponential time either the exact minimum and a witness if $N(d)\le d+k$, or a certificate by exhaustive search that $N(d)>d+k$.
+
+\paragraph{Few exceptional points.}
+Suppose $F$ is a full legal graph. Put $D=d-1$ and let $H$ consist of all elements of $G$ with nonzero first coordinate missing from $F-F$. Then $|H|=Dk$ since the $dD$ ordered differences are distinct. For each $z\notin F$ let
+\[
+ H_z=(z-F)\cap H.
+\]
+At most $4k$ points have $|H_z|\ge D/2$. This is immediate for $k=0$. Otherwise, two distinct translates $z-F$ and $z'-F$ intersect in at most one element, by uniqueness of the representation of $z-z'$ as an ordered difference. If there were $4k$ such points, the union of their $H_z$ would have size at least
+\[
+  4kD/2-\binom{4k}{2}>kD,
+\]
+a contradiction. We call these points exceptional.
+
+\paragraph{Disjoint witnesses.}
+Fix a nonexceptional outsider $z$. Exactly $D$ choices of $x\in F$ give a nonvertical $z-x$. More than $D/2$ of these admit
+\[
+                  z-x=y-w,\qquad y,w\in F.
+\]
+The representation for each $x$ is unique. The set $\{x,y,w\}$ forbids adding $z$ because $z+w=x+y$. Here $x=y$ is allowed, and $w$ differs from both since $z\notin F$. Keep the records indexed by $x$, even when the underlying sets coincide. A given vertex occurs in at most one record as $x$, at most one as $y$ (use $z-y=x-w$), and at most two as $w$ (use uniqueness of the unordered pair summing to $z+w$). Greedily taking a record and removing all records meeting it removes at most twelve per step. Hence we have at least $D/24$ pairwise disjoint witnesses of size at most three.
+
+\paragraph{A small determining subset.}
+Let $L=\lceil\log_2 d\rceil$, $r=\lceil(144d^2 L)^{1/3}\rceil$ and $s=\min(d,1+2r)$. Every normalized $F$ has a subset $S$ of size $s$ containing the origin for which at most $4k$ outsiders remain individually legal to add. For $s=d$ take $F$. Otherwise sample points of $F$ independently with probability $p=(144L/d)^{1/3}<1$. A fixed nonexceptional outsider escapes every disjoint witness with probability at most
+\[
+ (1-p^3)^{D/24}\le \exp(-Dp^3/24)\le e^{-3L}.
+\]
+The union bound over fewer than $2d^2$ points gives probability below $1/2$ since $s<d$ implies $d>4$ and $2d^2 e^{-3L}<1/2$ for $d>4$. The expected sample size is $dp\le r$, so the probability of exceeding $2r$ is at most $1/2$. Some sample therefore meets both requirements. Include the origin and pad to size $s$ within $F$. Adding points preserves every witnessed exclusion.
+
+\paragraph{Deterministic reconstruction.}
+Try all size-$s$ legal seeds containing the origin, by choosing the other first coordinates and their values. In each unoccupied fibre $i$ form the list $V_i$ of individually legal additions. Reject empty lists or
+\[
+                       \sum_i (|V_i|-1)>4k.
+\]
+For the seed just proved to exist the sum counts precisely the surviving outsiders, so this test retains a seed for every solution. Singleton lists are forced. After inserting them, reject any collision and remove individually incompatible vertices. At most $8k$ vertices had nonsingleton lists to begin with, since $m\le2(m-1)$ for $m\ge2$. The residual rank-four hypergraph of Section 2 now enforces all remaining constraints on this smaller universe. Equivalently test all transversals, at most $\prod_i |V_i|\le2^{4k}$ before further deletions. For $k=0$ the seed alone determines its completion.
+
+A graph may occur for several seeds. Output it only for the lexicographically first size-$s$ set of first coordinates containing zero whose induced seed passes the list test. This is checked by scanning subsets of the completed graph, without storing earlier outputs. There are at most $(dq)^s$ seed trials and at most $d^s$ checks per candidate completion, each local operation taking polynomial time. This gives the asserted exponent and space bound. The factor for group types from Section 3 and the number of orders are absorbed in the exponent. \hfill$\square$
+
+The implementation in \texttt{near.py} tests transversals directly. The constants in the sampling bound make it asymptotic. For the small test dimensions $s=d$, so the tests also exercise shorter seeds separately. Theorem 2 gives no guarantee that the minimum falls within the sublinear window.
+
 \section{An independent check in dimension fourteen}
 The first dimension in the requested range is $14$. We recover the previously reported answer \cite{Yu} by a separate search. Since $14$ is squarefree the domain is $C_{14}$. A witness in $C_{20}$, in input order starting at zero, is
 \[
@@ -126,9 +175,9 @@ OpenAI Codex (GPT-6) developed the argument, wrote the programs and drafted this
 \bibitem{MG} G. McConnell and D. Gross. Efficient 2-designs from bases exist. \emph{Quantum Inf. Comput.} 8, 734--740 (2008). \href{https://arxiv.org/abs/0710.1502}{Preprint}.
 \bibitem{PC} OpenRSI Foundation. Physics Commons, \href{https://openrsi.foundation/openrsi-physics/\#commons/p/PC-90413}{problem PC-90413}.
 \bibitem{Yu} H.-M. Yu. How small can the target group be in the Roy--Scott construction of weighted 2-designs? \href{https://github.com/OpenRSI-Foundation/physics-commons/issues/3543}{Proposal 3543}.
+\bibitem{KLRS} Y. Kohayakawa, S. J. Lee, V. R\"odl and W. Samotij. The number of Sidon sets and the maximum size of Sidon sets contained in a sparse random set of integers. \emph{Random Structures \& Algorithms} (2015). \href{https://doi.org/10.1002/rsa.20496}{DOI 10.1002/rsa.20496}. \href{https://www.math.tau.ac.il/~samotij/papers/Sidon.pdf}{Author manuscript}.
 \bibitem{Sam} W. Samotij. Counting independent sets in graphs. \href{https://arxiv.org/abs/1412.0940}{arXiv:1412.0940}.
 \bibitem{Q1} Q. Qian and H.-M. Yu. Bounds on the Roy--Scott minimum. \href{https://github.com/OpenRSI-Foundation/physics-commons/issues/3920}{Submission 3920}.
 \bibitem{Q2} Y. Qian. Lower bounds and constructions for PC-90413. \href{https://github.com/OpenRSI-Foundation/physics-commons/issues/4053}{Submission 4053}.
 \end{thebibliography}
 \end{document}
-

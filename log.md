@@ -7,3 +7,7 @@ Implemented solve.py and a separate order-14 check. First versions of the factor
 Ran python test.py. All 46 normalized counts agreed with direct enumeration for all group pairs with 2 <= d <= 6 and d <= q <= 8. The minima for d from 2 through 6 were 3, 3, 5, 5, 7. These are implementation checks. The dimension-14 benchmark uses the separate symmetry search.
 
 Tectonic could not fetch its default bundle in the initial environment. Used cached TeX resources with tectonic -C and normal text size in the abstract. Rendered all five pages with PDFium. No official checker applies. No public submission.
+
+Revision for issue 4274, comment 7947351168. Compared the author manuscript of Kohayakawa, Lee, Rödl and Samotij, Lemmas 3.1 and 3.2 and Theorem 2.1 proof. Withdrew the full-solution claim. Counted missing nonvertical differences and bounded intersections of their translates. Used disjoint triple witnesses to obtain the near-equal-order bound. Added near.py. An exploratory seed size d-1 missed all six normalized maps for C3 into C3. This override is outside the proof. The default uses size d there. Retained the d-1 comparison for q>d only and documented the limitation.
+
+Ran python -B test.py and tectonic -C Article.tex. All 46 general counts, 46 default seed counts and 38 extra short-seed counts agreed with brute force. Small cases check the implementation only. The dimension-14 search code and its previous output are unchanged.
